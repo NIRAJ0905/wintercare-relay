@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as r from '../src/relay.js';
+
+test('full relay: overdue, reminder, alert, resolve', () => {
+  let s = r.demoState(1e12);
+  const last = s.lastCheckIn;
+  for (let i = 1; i <= 3; i++) { s = r.advance(s, 1e12); assert.equal(s.stage, i); }
+  assert.equal(s.alerts.length, 1);
+  for (let i = 0; i < 3; i++) s = r.progress(s, s.alerts[0].id, 1e12);
+  assert.equal(s.alerts[0].status, 'resolved');
+  assert.equal(s.stage, 0);
+  assert.equal(s.lastCheckIn, last);
+});
+test('consent off withholds missed alert; help still shared once', () => {
+  let s = { ...r.demoState(1e12), consent: false };
+  s = r.tick(s, s.nextDue + 3600000);
+  assert.equal(s.alerts.length, 0);
+  s = r.needHelp(r.needHelp(s));
+  assert.equal(s.alerts.length, 1);
+});
+test('snooze works once; check-in closes missed alert', () => {
+  let s = r.snooze(r.demoState(1e12), 1e12);
+  assert.equal(r.snooze(s), s);
+  s = r.checkIn(r.tick(s, s.nextDue + 7200000));
+  assert.equal(s.alerts[0].status, 'resolved');
+});

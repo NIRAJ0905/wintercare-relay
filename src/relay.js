@@ -1,0 +1,66 @@
+// Pure Care Relay rules: every function takes a state and returns a new one.
+const MIN = 60000;
+export const STAGES = ['Check-in due', 'Overdue', 'Follow-up reminder', 'Family alert'];
+const id = () => Math.random().toString(36).slice(2, 9);
+const log = (s, text, at) => ({ ...s, timeline: [{ id: id(), text, at }, ...s.timeline].slice(0, 60) });
+const open = (kind, at) => ({ id: id(), kind, status: 'open', at, steps: [] });
+
+export function demoState(now = Date.now()) {
+  return {
+    v: 1, consent: true, intervalH: 12, graceMin: 30, stage: 0, snoozed: false,
+    lastCheckIn: now - 8 * 60 * MIN, nextDue: now + 4 * 60 * MIN,
+    contacts: [{ id: 'c1', name: 'Asha (daughter)', note: 'Demo contact' }, { id: 'c2', name: 'Rohan (son)', note: 'Demo contact' }],
+    primary: 'c1', alerts: [],
+    timeline: [{ id: 't1', text: 'Meera checked in: I’m okay', at: now - 8 * 60 * MIN }],
+  };
+}
+
+export function tick(s, now = Date.now()) {
+  const late = now - s.nextDue;
+  const target = late < 0 ? 0 : Math.min(3, 1 + Math.floor(late / (s.graceMin * MIN)));
+  const texts = ['', 'Check-in marked overdue', 'Follow-up reminder shown in Parent mode (not sent)', ''];
+  while (s.stage < target) {
+    const stage = s.stage + 1;
+    let text = texts[stage];
+    if (stage === 3) {
+      const who = s.contacts.find(c => c.id === s.primary)?.name ?? 'no contact';
+      text = s.consent ? `In-app alert created for ${who}` : 'Family alert withheld: sharing is off';
+      if (s.consent) s = { ...s, alerts: [open('missed', now), ...s.alerts] };
+    }
+    s = log({ ...s, stage }, text, now);
+  }
+  return s;
+}
+
+export function advance(s, now = Date.now()) {
+  if (s.stage >= 3) return s;
+  return tick({ ...s, nextDue: now - s.stage * s.graceMin * MIN }, now);
+}
+
+export function checkIn(s, now = Date.now()) {
+  const alerts = s.alerts.map(a => a.kind === 'missed' && a.status !== 'resolved'
+    ? { ...a, status: 'resolved', steps: [...a.steps, { text: 'Closed by parent check-in', at: now }] } : a);
+  return log({ ...s, alerts, stage: 0, snoozed: false, lastCheckIn: now, nextDue: now + s.intervalH * 60 * MIN }, 'Meera checked in: I’m okay', now);
+}
+
+export function needHelp(s, now = Date.now()) {
+  if (s.alerts.some(a => a.kind === 'help' && a.status !== 'resolved')) return s;
+  return log({ ...s, alerts: [open('help', now), ...s.alerts] }, 'Meera asked for help', now);
+}
+
+export const canSnooze = s => !s.snoozed && s.stage < 3;
+export function snooze(s, now = Date.now()) {
+  if (!canSnooze(s)) return s;
+  return log({ ...s, snoozed: true, stage: 0, nextDue: Math.max(now, s.nextDue) + 15 * MIN }, 'Reminder postponed 15 minutes', now);
+}
+
+const NEXT = { open: ['acknowledged', 'Acknowledged by family'], acknowledged: ['contacted', 'Family recorded contacting Meera'], contacted: ['resolved', 'Alert resolved'] };
+export function progress(s, alertId, now = Date.now()) {
+  const a = s.alerts.find(x => x.id === alertId);
+  if (!a || !NEXT[a.status]) return s;
+  const [status, text] = NEXT[a.status];
+  s = { ...s, alerts: s.alerts.map(x => x === a ? { ...a, status, steps: [...a.steps, { text, at: now }] } : x) };
+  // Resolving a missed alert starts a new cycle without inventing a check-in.
+  if (status === 'resolved' && a.kind === 'missed') s = { ...s, stage: 0, snoozed: false, nextDue: now + s.intervalH * 60 * MIN };
+  return log(s, text, now);
+}
