@@ -40,7 +40,8 @@ export function advance(s, now = Date.now()) {
 export function checkIn(s, now = Date.now()) {
   const alerts = s.alerts.map(a => a.kind === 'missed' && a.status !== 'resolved'
     ? { ...a, status: 'resolved', steps: [...a.steps, { text: 'Closed by parent check-in', at: now }] } : a);
-  return log({ ...s, alerts, stage: 0, snoozed: false, lastCheckIn: now, nextDue: now + s.intervalH * 60 * MIN }, 'Meera checked in: I’m okay', now);
+  const checkIns = [now, ...(s.checkIns ?? [])].slice(0, 200);
+  return log({ ...s, alerts, checkIns, stage: 0, snoozed: false, lastCheckIn: now, nextDue: now + s.intervalH * 60 * MIN }, 'Meera checked in: I’m okay', now);
 }
 
 export function needHelp(s, now = Date.now()) {
@@ -63,4 +64,18 @@ export function progress(s, alertId, now = Date.now()) {
   // Resolving a missed alert starts a new cycle without inventing a check-in.
   if (status === 'resolved' && a.kind === 'missed') s = { ...s, stage: 0, snoozed: false, nextDue: now + s.intervalH * 60 * MIN };
   return log(s, text, now);
+}
+
+export const MOODS = ['Good', 'Tired', 'Unwell'];
+export const setMood = (s, value, now = Date.now()) =>
+  MOODS.includes(value) ? log({ ...s, mood: { value, at: now } }, `Meera is feeling: ${value}`, now) : s;
+
+// Check-ins recorded on each of the last 7 local days, oldest first.
+export function week(s, now = Date.now()) {
+  return [6, 5, 4, 3, 2, 1, 0].map(n => {
+    const d = new Date(now);
+    d.setDate(d.getDate() - n);
+    const count = (s.checkIns ?? []).filter(t => new Date(t).toDateString() === d.toDateString()).length;
+    return { label: d.toLocaleDateString([], { weekday: 'short' }), count };
+  });
 }

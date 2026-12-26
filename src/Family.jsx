@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { advance, progress, demoState, tick } from './relay.js';
+import { advance, progress, demoState, tick, week } from './relay.js';
 import { Track, when } from './ui.jsx';
 
 const BUTTON = { open: 'Acknowledge', acknowledged: 'I contacted Meera', contacted: 'Resolve alert' };
@@ -31,10 +31,13 @@ export default function Family({ state, act, confirm }) {
     <section className={'wide status' + (status === 'On schedule' ? '' : ' attention')}>
       <h2>Meera: {status}</h2>
       {shared ? <><p>Last check-in {state.lastCheckIn ? when(state.lastCheckIn) : 'none yet'}. Next due {when(state.nextDue)}.{state.stage > 0 && ' This check-in has been missed so far.'}</p>
-        <Track stage={state.stage} /></> : <p>Meera has turned off check-in sharing.</p>}
+        {state.mood && <p>Feeling: <b>{state.mood.value}</b> ({when(state.mood.at)})</p>}<Track stage={state.stage} /></> : <p>Meera has turned off check-in sharing.</p>}
       <div className="sim"><span><b>Simulation</b> Skip the wait and move to the next stage.</span>
         <button disabled={state.stage >= 3} onClick={() => act(s => advance(s), 'Demo: moved to the next stage.')}>Advance stage</button></div>
     </section>
+    {shared && <section className="wide"><h3>Check-ins in the last 7 days</h3>
+      <ol className="week">{week(state).map(d => <li key={d.label} className={d.count ? 'yes' : ''}>{d.label}<b>{d.count}</b></li>)}</ol>
+    </section>}
     <section><h3>Notification centre</h3>
       {!active.length && <p className="empty">No open alerts. Use “Advance stage” three times to try the relay.</p>}
       {active.map(a => <article key={a.id}><h4>{title(a)}</h4><p>{when(a.at)}, {a.status}</p>

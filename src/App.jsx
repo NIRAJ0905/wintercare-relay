@@ -31,6 +31,8 @@ export default function App() {
   }, []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 5000); return () => clearTimeout(t); }, [toast]);
 
+  useEffect(() => { document.documentElement.classList.toggle('large', !!state.large); }, [state.large]);
+
   const act = (fn, message) => { setState(fn); setToast(message); };
   const props = { state, act, confirm: setAsk };
   const openCount = state.alerts.filter(a => a.status !== 'resolved').length;

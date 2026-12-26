@@ -25,3 +25,10 @@ test('snooze works once; check-in closes missed alert', () => {
   s = r.checkIn(r.tick(s, s.nextDue + 7200000));
   assert.equal(s.alerts[0].status, 'resolved');
 });
+test('mood and weekly count, including old saved data', () => {
+  let s = r.setMood(r.demoState(1e12), 'Tired', 1e12);
+  assert.equal(s.mood.value, 'Tired');
+  assert.equal(r.week(s, 1e12)[6].count, 0);
+  s = r.checkIn(s, 1e12);
+  assert.equal(r.week(s, 1e12)[6].count, 1);
+});
