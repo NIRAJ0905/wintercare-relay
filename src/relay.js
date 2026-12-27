@@ -9,6 +9,7 @@ export function demoState(now = Date.now()) {
   return {
     v: 1, consent: true, intervalH: 12, graceMin: 30, stage: 0, snoozed: false,
     lastCheckIn: now - 8 * 60 * MIN, nextDue: now + 4 * 60 * MIN,
+    checkIns: [8, 32, 44, 56, 80, 104, 128].map(h => now - h * 60 * MIN),
     contacts: [{ id: 'c1', name: 'Asha (daughter)', note: 'Demo contact' }, { id: 'c2', name: 'Rohan (son)', note: 'Demo contact' }],
     primary: 'c1', alerts: [],
     timeline: [{ id: 't1', text: 'Meera checked in: I’m okay', at: now - 8 * 60 * MIN }],

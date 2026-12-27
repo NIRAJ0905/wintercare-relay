@@ -6,7 +6,7 @@ Families want to know an elderly parent is okay without tracking them. WinterCar
 
 ## Features and roles
 - **Parent:** I’m okay, I need help, one 15-minute postponement per cycle, check-in times, winter reminders, sharing consent, mood, larger text, read aloud (browser speech).
-- **Family:** status, alerts (acknowledge, contacted, resolve), history, timeline, settings, contacts, reset, mood and 7-day check-in summary (counts start from real taps; no invented history).
+- **Family:** status, alerts (acknowledge, contacted, resolve), history, timeline, settings, contacts, reset, mood and 7-day check-in summary (starts with fictional demo history).
 
 ## Care Relay workflow
 Due → overdue → follow-up reminder (after one grace period) → family alert (after a second). A parent check-in closes missed alerts; help alerts stay until the family resolves them. With sharing off, no missed alert is created and family check-in details are hidden.
@@ -34,3 +34,8 @@ One parent, one browser. Parent and Family are a view switch, not secured logins
 
 ## Future improvements
 Authentication, a shared backend, real scheduled notifications, multiple languages.
+
+## Deploy
+Import the repository at vercel.com or netlify.com with the Vite preset (build `npm run build`, output `dist`). Each visitor gets separate demo data.
+
+See [DEMO.md](DEMO.md) for the presentation script.

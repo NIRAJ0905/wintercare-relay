@@ -28,7 +28,8 @@ test('snooze works once; check-in closes missed alert', () => {
 test('mood and weekly count, including old saved data', () => {
   let s = r.setMood(r.demoState(1e12), 'Tired', 1e12);
   assert.equal(s.mood.value, 'Tired');
-  assert.equal(r.week(s, 1e12)[6].count, 0);
+  const before = r.week(s, 1e12)[6].count;
+  assert.equal(r.week({ ...s, checkIns: undefined }, 1e12)[6].count, 0);
   s = r.checkIn(s, 1e12);
-  assert.equal(r.week(s, 1e12)[6].count, 1);
+  assert.equal(r.week(s, 1e12)[6].count, before + 1);
 });

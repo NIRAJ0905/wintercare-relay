@@ -35,7 +35,7 @@ export default function Family({ state, act, confirm }) {
       <div className="sim"><span><b>Simulation</b> Skip the wait and move to the next stage.</span>
         <button disabled={state.stage >= 3} onClick={() => act(s => advance(s), 'Demo: moved to the next stage.')}>Advance stage</button></div>
     </section>
-    {shared && <section className="wide"><h3>Check-ins in the last 7 days</h3>
+    {shared && <section className="wide"><h3>Check-ins in the last 7 days (includes demo data)</h3>
       <ol className="week">{week(state).map(d => <li key={d.label} className={d.count ? 'yes' : ''}>{d.label}<b>{d.count}</b></li>)}</ol>
     </section>}
     <section><h3>Notification centre</h3>
