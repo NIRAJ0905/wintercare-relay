@@ -29,10 +29,13 @@ export default function Parent({ state, act, confirm }) {
         <button aria-pressed={!!state.large} onClick={() => act(s => ({ ...s, large: !s.large }), 'Text size changed.')}><Type aria-hidden /> Larger text</button>
       </div>
     </div>
+    <div className="actions">
     {state.stage > 0 && <p className="warn" role="alert">Your check-in is waiting. Tap “I’m okay” if you are well.</p>}
     <button className="big primary" onClick={() => act(s => checkIn(s), 'Thank you. Your check-in is saved.')}><i><Check aria-hidden /></i><span>I’m okay<small>Save my check-in</small></span></button>
     <button className="big help" disabled={helping} onClick={askHelp}><i><HandHelping aria-hidden /></i><span>{helping ? 'Help requested' : 'I need help'}<small>{helping ? 'If urgent, phone someone now' : 'Add a family alert'}</small></span></button>
     <button className="big later" disabled={!canSnooze(state)} onClick={() => act(s => snooze(s), 'We’ll remind you in 15 minutes while this app is open.')}><i><Clock aria-hidden /></i><span>Remind me later<small>In 15 minutes</small></span></button>
+    </div>
+    <div className="side">
     <section className="card"><h3>How are you feeling?</h3>
       <div className="moods">{MOODS.map(m => { const Face = faces[m]; return <button key={m} aria-pressed={state.mood?.value === m} onClick={() => act(s => setMood(s, m), state.consent ? 'Saved. Your family can see this.' : 'Saved. Sharing is off.')}><Face size={40} aria-hidden />{m}</button>; })}</div>
       {state.mood?.value === 'Unwell' && <p className="warn">If you need someone, press “I need help” or phone them.</p>}
@@ -41,5 +44,6 @@ export default function Parent({ state, act, confirm }) {
     <section className="card"><h3>Winter reminders</h3>
       <ul className="tips"><li><GlassWater aria-hidden /> Stay hydrated.</li><li><Shirt aria-hidden /> Wear warm clothing.</li><li><Phone aria-hidden /> Stay connected with family.</li></ul></section>
     <label className="consent card"><input type="checkbox" checked={state.consent} onChange={e => { const consent = e.target.checked; act(s => ({ ...s, consent }), consent ? 'Sharing is on.' : 'Sharing is off.'); }} /> Tell my family if I miss a check-in</label>
+    </div>
   </div>;
 }
