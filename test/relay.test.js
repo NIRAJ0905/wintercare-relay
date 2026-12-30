@@ -33,3 +33,12 @@ test('mood and weekly count, including old saved data', () => {
   s = r.checkIn(s, 1e12);
   assert.equal(r.week(s, 1e12)[6].count, before + 1);
 });
+test('routine, note and CSV', () => {
+  let s = r.toggleRoutine(r.demoState(1e12), 'Drink water', 1e12);
+  assert.equal(r.doneToday(s, 1e12).length, 1);
+  assert.equal(r.doneToday(s, 1e12 + 172800000).length, 0);
+  s = r.thankNote(r.sendNote(s, ' Say "hi" '));
+  assert.ok(s.note.seen);
+  s = { ...s, timeline: [{ at: 1e12, text: 'a "b"' }] };
+  assert.ok(r.toCsv(s).endsWith('"a ""b"""'));
+});

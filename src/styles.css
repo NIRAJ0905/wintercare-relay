@@ -91,3 +91,5 @@ main{max-width:1500px;padding:1.5rem 2rem}
 .family section.wide:last-child{grid-column:span 1}
 .track li{font-size:.85rem}
 }
+textarea{display:block;width:100%;font:inherit;border:2px solid #8a86ad;border-radius:16px;padding:.6rem;margin-bottom:.6rem}
+.note{margin-top:0;border-left:8px solid #c98a2c;overflow-wrap:anywhere}

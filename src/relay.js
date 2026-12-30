@@ -80,3 +80,20 @@ export function week(s, now = Date.now()) {
     return { label: d.toLocaleDateString([], { weekday: 'short' }), count };
   });
 }
+
+export const ROUTINE = ['Drink water', 'Wear warm clothes', 'Talk to family'];
+export const doneToday = (s, now = Date.now()) =>
+  s.routine?.day === new Date(now).toDateString() ? s.routine.done : [];
+export function toggleRoutine(s, item, now = Date.now()) {
+  const done = doneToday(s, now);
+  const next = done.includes(item) ? done.filter(x => x !== item) : [...done, item];
+  return { ...s, routine: { day: new Date(now).toDateString(), done: next } };
+}
+export function sendNote(s, text, now = Date.now()) {
+  const t = text.trim().slice(0, 140);
+  return t ? log({ ...s, note: { text: t, at: now, seen: false } }, 'Family left a note for Meera', now) : s;
+}
+export const thankNote = (s, now = Date.now()) =>
+  s.note && !s.note.seen ? log({ ...s, note: { ...s.note, seen: true } }, 'Meera read the note and said thank you', now) : s;
+export const toCsv = s => ['Time,Activity', ...s.timeline.map(t =>
+  `"${new Date(t.at).toISOString()}","${t.text.replaceAll('"', '""')}"`)].join('\r\n');

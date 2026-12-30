@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { advance, progress, demoState, tick, week } from './relay.js';
+import { advance, progress, demoState, tick, week, sendNote, ROUTINE, doneToday, toCsv } from './relay.js';
 import { Track, when } from './ui.jsx';
 
 const BUTTON = { open: 'Acknowledge', acknowledged: 'I contacted Meera', contacted: 'Resolve alert' };
@@ -9,6 +9,12 @@ const title = a => a.kind === 'help' ? 'Meera asked for help' : 'Missed check-in
 export default function Family({ state, act, confirm }) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([toCsv(state)], { type: 'text/csv' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'wintercare-activity.csv' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const active = state.alerts.filter(a => a.status !== 'resolved');
   const past = state.alerts.filter(a => a.status === 'resolved');
   // With sharing off, family sees no check-in details, only explicit help requests.
@@ -50,7 +56,13 @@ export default function Family({ state, act, confirm }) {
       {past.map(a => <details key={a.id}><summary>{title(a)}, {when(a.at)}</summary>{a.steps.map(x => <small key={x.text}>{x.text}, {when(x.at)}</small>)}</details>)}
     </section>
     <section><h3>Activity and check-in history</h3>
-      {shared ? <ul className="timeline">{state.timeline.map(t => <li key={t.id}>{t.text}<small>{when(t.at)}</small></li>)}</ul> : <p className="empty">Hidden while sharing is off.</p>}
+      {shared ? <><button onClick={download}>Download report (CSV)</button><ul className="timeline">{state.timeline.map(t => <li key={t.id}>{t.text}<small>{when(t.at)}</small></li>)}</ul></> : <p className="empty">Hidden while sharing is off.</p>}
+    </section>
+    <section><h3>Send a note to Meera</h3>
+      <form onSubmit={e => { e.preventDefault(); if (!note.trim()) return; act(s => sendNote(s, note), 'Note added to Parent mode.'); setNote(''); }}>
+        <label>Your note<textarea value={note} maxLength={140} rows={3} onChange={e => setNote(e.target.value)} /></label><button>Send note</button></form>
+      {state.note && <p>Last note: “{state.note.text}” ({state.note.seen ? 'Meera said thank you' : 'not yet thanked'})</p>}
+      {shared && <p>Routine today: <b>{doneToday(state).length} of {ROUTINE.length}</b></p>}
     </section>
     <section className="wide"><h3>Settings</h3>
       <div className="row">

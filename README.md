@@ -8,6 +8,8 @@ Families want to know an elderly parent is okay without tracking them. WinterCar
 - **Parent:** I’m okay, I need help, one 15-minute postponement per cycle, check-in times, winter reminders, sharing consent, mood, larger text, read aloud (browser speech).
 - **Family:** status, alerts (acknowledge, contacted, resolve), history, timeline, settings, contacts, reset, mood and 7-day check-in summary (starts with fictional demo history).
 
+Also: family notes to the parent, a daily routine checklist and a CSV activity report.
+
 ## Care Relay workflow
 Due → overdue → follow-up reminder (after one grace period) → family alert (after a second). A parent check-in closes missed alerts; help alerts stay until the family resolves them. With sharing off, no missed alert is created and family check-in details are hidden.
 
