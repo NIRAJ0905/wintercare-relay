@@ -33,6 +33,12 @@ export default function App() {
 
   useEffect(() => { document.documentElement.classList.toggle('large', !!state.large); }, [state.large]);
 
+  useEffect(() => { document.documentElement.classList.toggle('contrast', !!state.contrast); }, [state.contrast]);
+  useEffect(() => {
+    if (!state.notify || !state.stage || window.Notification?.permission !== 'granted') return;
+    try { new Notification('WinterCare Relay', { body: 'Your check-in is waiting.', tag: 'checkin' }); } catch { /* some phone browsers block page pop-ups; the on-screen warning remains */ }
+  }, [state.notify, state.stage]);
+
   const act = (fn, message) => { setState(fn); setToast(message); };
   const props = { state, act, confirm: setAsk };
   const openCount = state.alerts.filter(a => a.status !== 'resolved').length;

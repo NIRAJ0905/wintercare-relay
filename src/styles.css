@@ -93,3 +93,10 @@ main{max-width:1500px;padding:1.5rem 2rem}
 }
 textarea{display:block;width:100%;font:inherit;border:2px solid #8a86ad;border-radius:16px;padding:.6rem;margin-bottom:.6rem}
 .note{margin-top:0;border-left:8px solid #c98a2c;overflow-wrap:anywhere}
+select{display:block;width:100%;min-height:56px;font:inherit;border:2px solid #8a86ad;border-radius:16px;padding:.5rem;background:#fff}
+.field{display:block;margin-bottom:.6rem}.field input{display:block;width:100%}
+.hero .row{flex-wrap:wrap}
+html.contrast{--ink:#000;--slate:#111;--forest:#000;--sage:#eee;--ivory:#fff;--rust:#8b0000;background:#fff}
+.contrast .hero,.contrast .big,.contrast .big.primary,.contrast .big.help,.contrast .big.later,.contrast .card,.contrast .moods button:not([aria-pressed=true]),.contrast dl div{background:#fff;color:#000;border:3px solid #000}
+.contrast .hero h2,.contrast .big small{color:#000}.contrast .hero::after{display:none}
+.contrast .hero button{border-color:#000;color:#000}.contrast .hero button[aria-pressed=true]{background:#000;color:#fff}

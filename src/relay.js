@@ -97,3 +97,8 @@ export const thankNote = (s, now = Date.now()) =>
   s.note && !s.note.seen ? log({ ...s, note: { ...s.note, seen: true } }, 'Meera read the note and said thank you', now) : s;
 export const toCsv = s => ['Time,Activity', ...s.timeline.map(t =>
   `"${new Date(t.at).toISOString()}","${t.text.replaceAll('"', '""')}"`)].join('\r\n');
+
+export function setPlan(s, kind, at, now = Date.now()) {
+  if (!['Phone call', 'Home visit'].includes(kind) || !(at > now)) return s;
+  return log({ ...s, plan: { kind, at } }, `Family planned a ${kind.toLowerCase()}`, now);
+}

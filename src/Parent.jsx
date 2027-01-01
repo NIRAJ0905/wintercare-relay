@@ -27,9 +27,16 @@ export default function Parent({ state, act, confirm }) {
       <div className="row">
         {'speechSynthesis' in window && <button onClick={read}><Volume2 aria-hidden /> Read aloud</button>}
         <button aria-pressed={!!state.large} onClick={() => act(s => ({ ...s, large: !s.large }), 'Text size changed.')}><Type aria-hidden /> Larger text</button>
+        <button aria-pressed={!!state.contrast} onClick={() => act(s => ({ ...s, contrast: !s.contrast }), 'Contrast changed.')}>High contrast</button>
+        {'Notification' in window && <button aria-pressed={!!state.notify} onClick={async () => {
+          if (state.notify) return act(s => ({ ...s, notify: false }), 'Reminder pop-ups are off.');
+          const ok = await Notification.requestPermission() === 'granted';
+          act(s => ({ ...s, notify: ok }), ok ? 'Pop-ups are on while this app is open.' : 'Your browser did not allow pop-ups.');
+        }}>Reminder pop-ups</button>}
       </div>
     </div>
     <div className="actions">
+    {state.plan?.at > Date.now() && <section className="card note"><h3>Coming up</h3><p>{state.plan.kind} from your family: <b>{friendly(state.plan.at)}</b></p></section>}
     {state.note && <section className="card note"><h3>A note from your family</h3><p>{state.note.text}</p>
       <button disabled={state.note.seen} onClick={() => act(s => thankNote(s), 'Thank you recorded in this demo.')}>{state.note.seen ? 'Thanked' : 'Say thank you'}</button></section>}
     {state.stage > 0 && <p className="warn" role="alert">Your check-in is waiting. Tap “I’m okay” if you are well.</p>}

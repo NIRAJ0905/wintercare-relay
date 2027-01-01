@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { advance, progress, demoState, tick, week, sendNote, ROUTINE, doneToday, toCsv } from './relay.js';
+import { advance, progress, demoState, tick, week, sendNote, ROUTINE, doneToday, toCsv, setPlan } from './relay.js';
 import { Track, when } from './ui.jsx';
 
 const BUTTON = { open: 'Acknowledge', acknowledged: 'I contacted Meera', contacted: 'Resolve alert' };
@@ -15,6 +15,8 @@ export default function Family({ state, act, confirm }) {
     Object.assign(document.createElement('a'), { href: url, download: 'wintercare-activity.csv' }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const [kind, setKind] = useState('Phone call');
+  const [date, setDate] = useState('');
   const active = state.alerts.filter(a => a.status !== 'resolved');
   const past = state.alerts.filter(a => a.status === 'resolved');
   // With sharing off, family sees no check-in details, only explicit help requests.
@@ -63,6 +65,14 @@ export default function Family({ state, act, confirm }) {
         <label>Your note<textarea value={note} maxLength={140} rows={3} onChange={e => setNote(e.target.value)} /></label><button>Send note</button></form>
       {state.note && <p>Last note: “{state.note.text}” ({state.note.seen ? 'Meera said thank you' : 'not yet thanked'})</p>}
       {shared && <p>Routine today: <b>{doneToday(state).length} of {ROUTINE.length}</b></p>}
+    </section>
+    <section><h3>Plan a call or visit</h3>
+      <form onSubmit={e => { e.preventDefault(); const at = new Date(date).getTime(); if (!(at > Date.now())) return setError('Choose a future date and time.'); setError(''); setDate(''); act(s => setPlan(s, kind, at), 'Shown in Parent mode.'); }}>
+        <label className="field">Type<select value={kind} onChange={e => setKind(e.target.value)}><option>Phone call</option><option>Home visit</option></select></label>
+        <label className="field">Date and time<input type="datetime-local" value={date} onChange={e => setDate(e.target.value)} /></label>
+        <button>Save plan</button></form>
+      {error && <p className="warn">{error}</p>}
+      {state.plan?.at > Date.now() && <p>Next: {state.plan.kind}, {when(state.plan.at)}</p>}
     </section>
     <section className="wide"><h3>Settings</h3>
       <div className="row">

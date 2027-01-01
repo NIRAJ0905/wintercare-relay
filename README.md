@@ -10,6 +10,8 @@ Families want to know an elderly parent is okay without tracking them. WinterCar
 
 Also: family notes to the parent, a daily routine checklist and a CSV activity report.
 
+Also: planned calls and visits, high-contrast mode and browser reminder pop-ups (only while the app is open).
+
 ## Care Relay workflow
 Due → overdue → follow-up reminder (after one grace period) → family alert (after a second). A parent check-in closes missed alerts; help alerts stay until the family resolves them. With sharing off, no missed alert is created and family check-in details are hidden.
 
@@ -29,7 +31,7 @@ React, Vite, JavaScript, CSS, Lucide. `src/relay.js` holds pure workflow rules; 
 ## Implemented and simulated
 - **Implemented:** workflow rules, timer-based stages while the app is open (catches up on reopening), localStorage persistence.
 - **Simulated:** Advance stage, family alerts and reminders (on screen only).
-- **Not present:** SMS, email, push, backend, accounts.
+- **Not present:** SMS, email, background push, backend, accounts.
 
 ## Limitations
 One parent, one browser. Parent and Family are a view switch, not secured logins, so consent is a demonstration and not access control. The name Meera and all contacts are fictional.

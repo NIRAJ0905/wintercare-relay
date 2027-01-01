@@ -42,3 +42,9 @@ test('routine, note and CSV', () => {
   s = { ...s, timeline: [{ at: 1e12, text: 'a "b"' }] };
   assert.ok(r.toCsv(s).endsWith('"a ""b"""'));
 });
+test('plans must be in the future and a known type', () => {
+  const s = r.demoState(1e12);
+  assert.equal(r.setPlan(s, 'Phone call', 1e12 - 1, 1e12), s);
+  assert.equal(r.setPlan(s, 'Other', 2e12, 1e12), s);
+  assert.equal(r.setPlan(s, 'Home visit', 2e12, 1e12).plan.kind, 'Home visit');
+});
